@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品研发工作流程对比分析 — 项目交付制 vs 互联网产品制 vs 混合制</title>
+<style>
+/* ==================== CSS Variables (Light Theme) ==================== */
+:root {
+  --bg:            #f1f5f9;
+  --bg-card:       #ffffff;
+  --bg-hover:      #f8fafc;
+  --border:        #e2e8f0;
+  --border-light:  #f1f5f9;
+  --text:          #1e293b;
+  --text-heading:  #0f172a;
+  --text-secondary:#64748b;
+  --text-dim:      #94a3b8;
+  --shadow-sm:     0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:     0 4px 20px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.04);
+  --shadow-lg:     0 12px 40px rgba(0,0,0,.12);
+  --radius:        0.85rem;
+  --radius-sm:     0.6rem;
+
+  /* Role colors */
+  --c-product:     #2563eb;
+  --c-product-bg:  #eff6ff;
+  --c-product-border:#bfdbfe;
+  --c-dev:         #16a34a;
+  --c-dev-bg:      #f0fdf4;
+  --c-dev-border:  #bbf7d0;
+  --c-pm:          #ea580c;
+  --c-pm-bg:       #fff7ed;
+  --c-pm-border:   #fed7aa;
+  --c-client:      #9333ea;
+  --c-client-bg:   #faf5ff;
+  --c-client-border:#e9d5ff;
+  --c-delivery:    #ca8a04;
+  --c-delivery-bg: #fefce8;
+  --c-delivery-border:#fef08a;
+  --c-meeting:     #0891b2;
+  --c-meeting-bg:  #ecfeff;
+  --c-meeting-border:#a5f3fc;
+
+  /* Severity */
+  --c-high:        #dc2626;
+  --c-high-bg:     #fef2f2;
+  --c-medium:      #ea580c;
+  --c-medium-bg:   #fff7ed;
+  --c-low:         #ca8a04;
+  --c-low-bg:      #fefce8;
+
+  /* Tag colors */
+  --c-new:         #d97706;
+  --c-new-bg:      #fffbeb;
+  --c-new-border:  #fde68a;
+  --c-missing:     #dc2626;
+  --c-missing-bg:  #fef2f2;
+  --c-missing-border:#fecaca;
+  --c-keep:        #6366f1;
+  --c-keep-bg:     #eef2ff;
+  --c-keep-border: #c7d2fe;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ==================== Header ==================== */
+.header {
+  text-align: center;
+  padding: 2.5rem 1.5rem 0.5rem;
+}
+
+.header h1 {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--text-heading);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.header .subtitle {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+/* ==================== Top Navigation Bar ==================== */
+.nav-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .25rem;
+  padding: 0 1.5rem 1.8rem;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 85%, transparent);
+  padding-bottom: 2.2rem;
+}
+
+.nav-item {
+  padding: .45rem .95rem;
+  border-radius: .5rem;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 500;
+  transition: all .22s;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-item:hover {
+  border-color: #cbd5e1;
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.nav-item.active {
+  color: #fff;
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: 0 3px 12px rgba(99,102,241,.2);
+}
+
+.nav-item.flow-tab.active   { background: linear-gradient(135deg, #4f46e5, #6366f1); }
+.nav-item.flow-tab2.active  { background: linear-gradient(135deg, #059669, #16a34a); }
+.nav-item.flow-tab3.active  { background: linear-gradient(135deg, #d97706, #ea580c); }
+.nav-item.info-tab.active   { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+.nav-item.rule-tab.active   { background: linear-gradient(135deg, #dc2626, #ef4444); }
+.nav-item.rule-tab2.active  { background: linear-gradient(135deg, #ea580c, #f97316); }
+
+.nav-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+  margin: 0 .35rem;
+  flex-shrink: 0;
+}
+
+/* ==================== Info Page Styles ==================== */
+.info-page {
+  display: none;
+  max-width: 1300px;
+  margin: 0 auto;
+  animation: fadeSlideIn .4s ease;
+}
+
+.info-page.active { display: block; }
+
+.info-content {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.info-content h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-bottom: 1.5rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.problem-cat {
+  margin-bottom: 1.8rem;
+}
+
+.problem-cat h3 {
+  font-size: .95rem;
+  font-weight: 700;
+  margin-bottom: .6rem;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.problem-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .78rem;
+}
+
+.problem-table th {
+  background: #f8fafc;
+  padding: .45rem .65rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-heading);
+  font-size: .72rem;
+  border-bottom: 2px solid var(--border);
+}
+
+.problem-table td {
+  padding: .4rem .65rem;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.problem-table tr:last-child td { border-bottom: none; }
+
+.problem-table .p-id { color: var(--text-dim); font-size: .7rem; white-space: nowrap; width: 40px; }
+
+.sev-badge {
+  font-size: .6rem;
+  padding: .12rem .4rem;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sev-badge.s-high { background: #fef2f2; color: #dc2626; }
+.sev-badge.s-medium { background: #fff7ed; color: #ea580c; }
+.sev-badge.s-low { background: #fefce8; color: #ca8a04; }
+
+/* ==================== Main Container ==================== */
+.main-container {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+}
+
+.flow-panel {
+  display: none;
+  animation: fadeSlideIn .4s ease;
+}
+
+.flow-panel.active { display: block; }
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== Flow Chart ==================== */
+.flow-chart {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 2rem 1.8rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.flow-chart-header {
+  margin-bottom: 1.8rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.flow-chart-header h3 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.flow-chart-header h3 .dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.flow-chart-header .fc-desc {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-top: 0.35rem;
+  margin-left: 1.15rem;
+}
+
+/* ==================== Stage Card ==================== */
+.flow-track {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stage-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 720px;
+}
+
+/* Connecting arrow between stages */
+.stage-connector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.stage-connector .line {
+  width: 2px;
+  height: 22px;
+  background: linear-gradient(to bottom, #cbd5e1, #e2e8f0);
+}
+
+.stage-connector .arrow-head {
+  width: 0; height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 7px solid #cbd5e1;
+}
+
+/* Branch area (sequential sub-flow) */
+.branch-area {
+  width: 100%;
+}
+
+.branch-h-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 12px;
+  position: relative;
+}
+
+.branch-h-line::before {
+  content: '';
+  width: 66%;
+  max-width: 400px;
+  height: 2px;
+  background: var(--border);
+  border-radius: 1px;
+}
+
+.branch-seq {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0 4px;
+}
+
+/* Merge line */
+.merge-v {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0 0;
+}
+
+.merge-v .h-line {
+  width: 66%;
+  max-width: 340px;
+  height: 2px;
+  background: var(--border);
+  border-radius: 1px;
+  margin-bottom: 4px;
+}
+
+.merge-v .v-line {
+  width: 2px;
+  height: 10px;
+  background: var(--border);
+}
+
+/* ==================== Stage Row (3-column layout) ==================== */
+.stage-row {
+  display: flex;
+  align-items: flex-start;
+  gap: .85rem;
+  width: 100%;
+}
+
+.stage-main {
+  flex: 0 0 360px;
+  max-width: 440px;
+  min-width: 260px;
+}
+
+.stage-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  min-width: 180px;
+}
+
+/* ==================== Stage Node (left card) ==================== */
+.stage-node {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: .75rem 1rem;
+  width: 100%;
+  position: relative;
+  transition: all .25s;
+  box-shadow: var(--shadow-sm);
+}
+
+.stage-node:hover {
+  box-shadow: var(--shadow-md);
+  border-color: #cbd5e1;
+}
+
+/* Left accent border */
+.stage-node.accent-product  { border-left: 4px solid var(--c-product); }
+.stage-node.accent-dev      { border-left: 4px solid var(--c-dev); }
+.stage-node.accent-pm       { border-left: 4px solid var(--c-pm); }
+.stage-node.accent-client   { border-left: 4px solid var(--c-client); }
+.stage-node.accent-meeting  { border-left: 4px solid var(--c-meeting); }
+.stage-node.accent-delivery { border-left: 4px solid var(--c-delivery); }
+.stage-node.accent-new      { border: 2px solid var(--c-new); border-left: 5px solid var(--c-new); background: var(--c-new-bg); }
+.stage-node.accent-missing  { border: 2px dashed var(--c-missing); border-left: 5px dashed var(--c-missing); background: var(--c-missing-bg); }
+.stage-node.accent-keep     { border-left: 4px solid var(--c-keep); }
+
+/* Stage header row */
+.stage-header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .45rem;
+}
+
+.stage-number {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.stage-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  flex: 1;
+}
+
+/* Description trigger "?" */
+.desc-trigger {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #64748b;
+  font-size: .7rem;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all .2s;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.desc-trigger:hover {
+  background: #6366f1;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+/* Description popover */
+.desc-popover {
+  position: fixed;
+  background: #fff;
+  border: 1.5px solid #c7d2fe;
+  border-radius: .75rem;
+  padding: .75rem 1rem;
+  max-width: 320px;
+  z-index: 100;
+  box-shadow: 0 10px 32px rgba(0,0,0,.14), 0 0 0 1px rgba(99,102,241,.08);
+  font-size: .78rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  animation: popIn .2s ease;
+}
+
+.desc-popover .dp-close {
+  position: absolute;
+  top: 4px; right: 8px;
+  background: none; border: none;
+  color: #94a3b8; cursor: pointer;
+  font-size: .85rem; padding: 2px 5px;
+}
+.desc-popover .dp-close:hover { color: #0f172a; }
+
+/* Stage tag */
+.stage-tag {
+  font-size: .62rem;
+  font-weight: 700;
+  padding: .18rem .55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.stage-tag.tag-new     { background: var(--c-new-bg); color: var(--c-new); border: 1px solid var(--c-new-border); }
+.stage-tag.tag-missing { background: var(--c-missing-bg); color: var(--c-missing); border: 1px solid var(--c-missing-border); }
+.stage-tag.tag-keep    { background: var(--c-keep-bg); color: var(--c-keep); border: 1px solid var(--c-keep-border); }
+
+/* ==================== Role Pills ==================== */
+.role-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding-left: 1.95rem;
+}
+
+.role-pill {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: .5rem;
+  font-size: 0.73rem;
+  font-weight: 500;
+  cursor: default;
+  transition: all .2s;
+  max-width: 100%;
+}
+
+.role-pill:hover {
+  transform: scale(1.04);
+}
+
+.role-pill .role-icon {
+  font-size: 0.82rem;
+  flex-shrink: 0;
+  margin-top: .05rem;
+}
+
+.role-pill .role-name {
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.role-pill .role-resp {
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  margin-left: 0.15rem;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+/* Role pill colors */
+.role-pill.r-product  { background: var(--c-product-bg); border: 1px solid var(--c-product-border); color: var(--c-product); }
+.role-pill.r-product .role-resp { color: #64748b; }
+.role-pill.r-dev      { background: var(--c-dev-bg); border: 1px solid var(--c-dev-border); color: var(--c-dev); }
+.role-pill.r-dev .role-resp { color: #64748b; }
+.role-pill.r-pm       { background: var(--c-pm-bg); border: 1px solid var(--c-pm-border); color: var(--c-pm); }
+.role-pill.r-pm .role-resp { color: #64748b; }
+.role-pill.r-client   { background: var(--c-client-bg); border: 1px solid var(--c-client-border); color: var(--c-client); }
+.role-pill.r-client .role-resp { color: #64748b; }
+.role-pill.r-delivery { background: var(--c-delivery-bg); border: 1px solid var(--c-delivery-border); color: var(--c-delivery); }
+.role-pill.r-delivery .role-resp { color: #64748b; }
+.role-pill.r-meeting  { background: var(--c-meeting-bg); border: 1px solid var(--c-meeting-border); color: var(--c-meeting); }
+.role-pill.r-meeting .role-resp { color: #64748b; }
+.role-pill.r-missing  { background: var(--c-missing-bg); border: 2px dashed var(--c-missing-border); color: var(--c-missing); }
+.role-pill.r-new      { background: var(--c-new-bg); border: 1px solid var(--c-new-border); color: var(--c-new); }
+
+/* Tight role pills for branch */
+.role-list.tight { padding-left: 0; gap: 0.35rem; }
+.role-list.tight .role-pill { padding: 0.22rem 0.5rem; font-size: 0.7rem; }
+
+/* ==================== Right-Side Cards ==================== */
+.output-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  padding: .45rem .7rem;
+  font-size: .73rem;
+  display: flex;
+  align-items: flex-start;
+  gap: .3rem;
+}
+.output-card .oc-label {
+  color: #6366f1;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.output-card .oc-text {
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.problems-card {
+  background: #fff;
+  border: 1.5px solid #fecaca;
+  border-left: 3px solid #dc2626;
+  border-radius: .55rem;
+  padding: .5rem .7rem;
+}
+.problems-card .pc-header {
+  font-size: .72rem;
+  font-weight: 700;
+  color: #dc2626;
+  margin-bottom: .3rem;
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+}
+.problems-card .pc-list {
+  list-style: none;
+  padding: 0; margin: 0;
+}
+.problems-card .pc-list li {
+  font-size: .7rem;
+  color: var(--text-secondary);
+  padding: .14rem 0 .14rem .7rem;
+  position: relative;
+  line-height: 1.4;
+}
+.problems-card .pc-list li::before {
+  content: '•';
+  position: absolute; left: 0; top: .14rem;
+  color: #dc2626; font-weight: 700;
+}
+.problems-card .pc-sev {
+  font-size: .58rem;
+  font-weight: 600;
+  margin-left: .25rem;
+}
+
+/* ==================== Problem Indicator (deleted – now in side card) ==================== */
+
+/* ==================== Problem Popover ==================== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.25);
+  z-index: 90;
+  animation: fadeIn .2s;
+  pointer-events: auto;
+}
+
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+.problem-popover {
+  position: fixed;
+  background: #fff;
+  border: 1.5px solid rgba(220,38,38,.35);
+  border-radius: .85rem;
+  padding: 1.1rem 1.2rem;
+  max-width: 370px;
+  min-width: 260px;
+  z-index: 100;
+  box-shadow: 0 16px 48px rgba(0,0,0,.18), 0 0 0 1px rgba(220,38,38,.08);
+  animation: popIn .22s cubic-bezier(.16,1,.3,1);
+  pointer-events: auto;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(.92) translateY(5px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.problem-popover .pop-header {
+  font-weight: 700;
+  font-size: .78rem;
+  color: var(--c-high);
+  margin-bottom: .5rem;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+.problem-popover .pop-title {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin-bottom: .55rem;
+}
+
+.problem-popover ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.problem-popover ul li {
+  font-size: .78rem;
+  color: var(--text-secondary);
+  padding: .32rem 0 .32rem 1rem;
+  position: relative;
+  line-height: 1.55;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.problem-popover ul li:last-child { border-bottom: none; }
+
+.problem-popover ul li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: .65rem;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c-high);
+}
+
+.problem-popover .sev-tag {
+  display: inline-block;
+  font-size: .6rem;
+  padding: .1rem .42rem;
+  border-radius: 999px;
+  margin-left: .35rem;
+  font-weight: 600;
+}
+.sev-tag.sev-high   { background: var(--c-high-bg); color: var(--c-high); }
+.sev-tag.sev-medium { background: var(--c-medium-bg); color: var(--c-medium); }
+.sev-tag.sev-low    { background: var(--c-low-bg); color: var(--c-low); }
+
+.pop-close {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: color .2s;
+}
+.pop-close:hover { color: #0f172a; }
+
+/* ==================== Legend ==================== */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  padding: 1rem 1.5rem;
+  margin-top: 1.2rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: .8rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .73rem;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 10px; height: 10px;
+  border-radius: 3px;
+}
+
+/* ==================== Section Toggle Button ==================== */
+.section-toggle {
+  width: 26px; height: 26px;
+  border-radius: .35rem;
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .82rem;
+  transition: all .2s;
+  flex-shrink: 0;
+  color: var(--text-dim);
+  line-height: 1;
+}
+.section-toggle:hover { background: #f1f5f9; color: var(--text-heading); border-color: #cbd5e1; }
+.section-toggle.hidden-state { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+
+.collapsible-body {
+  transition: max-height .45s cubic-bezier(.4,0,.2,1), opacity .3s, margin .3s;
+  overflow: hidden;
+}
+.collapsible-body.collapsed {
+  max-height: 0 !important;
+  opacity: 0;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* ==================== Global Type Toggles (role / output / problems / solutions) ==================== */
+.global-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .5rem;
+}
+
+.gtoggle {
+  padding: .28rem .65rem;
+  border-radius: .4rem;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  font-size: .72rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all .2s;
+  display: flex; align-items: center; gap: .25rem;
+}
+.gtoggle:hover { border-color: #cbd5e1; color: var(--text); }
+.gtoggle.on { background: #eff6ff; border-color: #93c5fd; color: #2563eb; font-weight: 600; }
+.gtoggle.off { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+.gtoggle .gt-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.gtoggle.on .gt-dot { background: #2563eb; }
+.gtoggle.off .gt-dot { background: #dc2626; }
+
+/* Global hide classes — elements completely removed from layout */
+body.hide-roles .role-list-wrapper,
+body.hide-roles .role-list { display: none !important; }
+
+body.hide-output .output-card { display: none !important; }
+
+body.hide-problems .problems-card { display: none !important; }
+
+body.hide-solutions #solution-panel { display: none !important; }
+
+/* When right side is empty, make stage-main wider */
+body.hide-output.hide-problems .stage-right { display: none; }
+body.hide-output.hide-problems .stage-main { flex: 1; max-width: 100%; }
+
+/* ==================== Solution Panel (right sidebar) ==================== */
+.page-layout {
+  display: flex;
+  gap: 1.2rem;
+  align-items: flex-start;
+}
+
+.page-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.solution-panel {
+  flex: 0 0 300px;
+  position: sticky;
+  top: 80px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: .85rem;
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.solution-panel h4 {
+  font-size: .85rem;
+  font-weight: 700;
+  color: #16a34a;
+  margin-bottom: .6rem;
+  display: flex; align-items: center; gap: .3rem;
+}
+
+.solution-item {
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--border-light);
+  font-size: .73rem;
+  line-height: 1.5;
+}
+
+.solution-item:last-child { border-bottom: none; }
+
+.solution-item .si-stage {
+  font-size: .68rem;
+  font-weight: 600;
+  color: #6366f1;
+  margin-bottom: .15rem;
+}
+
+.solution-item .si-problem {
+  color: #dc2626;
+  font-size: .7rem;
+  margin-bottom: .1rem;
+}
+
+.solution-item .si-fix {
+  color: var(--text-secondary);
+  font-size: .72rem;
+}
+
+/* ==================== Supplement Panel (Flow 3) ==================== */
+.supplement-panel {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.supplement-panel h4 {
+  font-size: .95rem;
+  color: var(--c-medium);
+  margin-bottom: 1rem;
+}
+
+.supplement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: .85rem;
+}
+
+.supplement-card {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: .7rem;
+  padding: .9rem 1rem;
+}
+
+.supplement-card .sc-header {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  margin-bottom: .4rem;
+}
+
+.supplement-card .sc-title {
+  font-weight: 600;
+  font-size: .82rem;
+}
+
+.supplement-card .sc-desc {
+  font-size: .73rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+/* ==================== Reference Accordion Panels ==================== */
+.ref-section {
+  margin-top: 1.5rem;
+}
+
+.ref-section-title {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-bottom: .85rem;
+  padding-left: .25rem;
+  border-left: 3px solid #6366f1;
+  padding-left: .65rem;
+}
+
+.ref-accordion {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  margin-bottom: .65rem;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: box-shadow .2s;
+}
+
+.ref-accordion:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.ref-acc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .85rem 1.1rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background .2s;
+  gap: .5rem;
+}
+
+.ref-acc-header:hover {
+  background: #f8fafc;
+}
+
+.ref-acc-header .acc-icon {
+  width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem;
+  color: var(--text-dim);
+  transition: transform .3s ease;
+  flex-shrink: 0;
+}
+
+.ref-accordion.open .acc-icon {
+  transform: rotate(180deg);
+}
+
+.ref-acc-header .acc-title {
+  font-weight: 600;
+  font-size: .85rem;
+  color: var(--text-heading);
+  flex: 1;
+}
+
+.ref-acc-header .acc-badge {
+  font-size: .62rem;
+  font-weight: 700;
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.acc-badge.red   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.acc-badge.amber { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+.acc-badge.blue  { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+
+.ref-acc-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .4s cubic-bezier(.4,0,.2,1), padding .3s;
+}
+
+.ref-accordion.open .ref-acc-body {
+  max-height: 3000px;
+}
+
+.ref-acc-content {
+  padding: 0 1.1rem 1.1rem;
+  font-size: .78rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+/* Reference tables */
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .76rem;
+  margin: .6rem 0;
+}
+
+.ref-table th {
+  background: #f8fafc;
+  padding: .5rem .65rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-heading);
+  font-size: .73rem;
+  border-bottom: 2px solid var(--border);
+}
+
+.ref-table td {
+  padding: .45rem .65rem;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: top;
+}
+
+.ref-table tr:last-child td { border-bottom: none; }
+
+.ref-table .check { color: #16a34a; font-weight: 700; text-align: center; }
+.ref-table .empty { color: #cbd5e1; text-align: center; }
+
+/* Checklist style */
+.ref-checklist {
+  list-style: none;
+  padding: 0;
+  margin: .5rem 0;
+}
+
+.ref-checklist li {
+  padding: .3rem 0 .3rem 1.5rem;
+  position: relative;
+  border-bottom: 1px solid #f8fafc;
+  font-size: .76rem;
+}
+
+.ref-checklist li:last-child { border-bottom: none; }
+
+.ref-checklist li::before {
+  content: '☐';
+  position: absolute;
+  left: 0;
+  color: #6366f1;
+  font-weight: 700;
+}
+
+/* Highlight box */
+.ref-highlight {
+  background: linear-gradient(135deg, #eff6ff, #faf5ff);
+  border: 1px solid #ddd6fe;
+  border-radius: .6rem;
+  padding: .75rem 1rem;
+  margin: .6rem 0;
+  font-size: .76rem;
+  color: #4338ca;
+  font-weight: 500;
+}
+
+.ref-highlight.warn {
+  background: linear-gradient(135deg, #fff7ed, #fef2f2);
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.ref-subtitle {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin: .85rem 0 .4rem;
+  padding-bottom: .25rem;
+  border-bottom: 1px solid var(--border-light);
+}
+
+/* ==================== Responsive ==================== */
+@media (max-width: 640px) {
+  .header h1 { font-size: 1.25rem; }
+  .tab-btn { font-size: .76rem; padding: .45rem .9rem; }
+  .flow-chart { padding: 1.2rem .8rem; }
+  .page-layout { flex-direction: column; }
+  .solution-panel { flex: auto; position: static; max-height: none; }
+  .stage-row { flex-direction: column; gap: .5rem; }
+  .stage-main { flex: auto; max-width: 100%; min-width: auto; }
+  .stage-right { min-width: auto; }
+  .stage-node { padding: .65rem .8rem; }
+  .stage-title { font-size: .9rem; }
+  .role-list { padding-left: 1.5rem; }
+  .branch-seq .stage-row { flex-direction: column; gap: .4rem; }
+  .branch-seq .stage-main { max-width: 100%; flex: auto; }
+  .problem-popover, .desc-popover { max-width: 90vw; }
+  .global-toggles { gap: .25rem; }
+  .gtoggle { font-size: .68rem; padding: .22rem .5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>产品研发工作流程对比分析</h1>
+  <p class="subtitle">项目交付制 → 互联网产品制 → 混合制设计方案 · 点击 ⚠️ 查看各阶段潜在问题</p>
+</div>
+
+<div class="nav-bar">
+  <button class="nav-item flow-tab active" data-nav="0" onclick="switchNav(0)">📋 项目交付制流程</button>
+  <button class="nav-item flow-tab2" data-nav="1" onclick="switchNav(1)">🚀 互联网产品制流程</button>
+  <button class="nav-item flow-tab3" data-nav="2" onclick="switchNav(2)">🔄 混合制新流程</button>
+  <span class="nav-sep"></span>
+  <button class="nav-item info-tab" data-nav="3" onclick="switchNav(3)">⚠️ 全面问题清单</button>
+  <span class="nav-sep"></span>
+  <button class="nav-item rule-tab" data-nav="4" onclick="switchNav(4)">🔴 红线制度</button>
+  <button class="nav-item rule-tab2" data-nav="5" onclick="switchNav(5)">🟡 底线制度 & 建议</button>
+</div>
+
+<div class="main-container" id="mainContainer"></div>
+
+<!-- Info Pages -->
+<div class="info-page" id="info-page-3"></div>
+<div class="info-page" id="info-page-4"></div>
+<div class="info-page" id="info-page-5"></div>
+
+<script>
+/* ========================================================================
+   DATA: Three flowcharts — each stage has multi-role participants
+   ======================================================================== */
+
+// ---------- Flow 1: 项目交付制（现有流程）----------
+const flow1 = [
+  {
+    id:'s1-1', stage:'需求提出', num:1, accent:'client',
+    desc:'甲方根据业务需要，以合同或 SOW 形式提出项目需求，确定交付范围和里程碑。',
+    roles:[
+      { name:'甲方（业务方）', type:'client', icon:'🏢', resp:'提出需求、明确业务目标、确定验收标准' }
+    ],
+    problems:[
+      { text:'甲方需求变更频繁，缺乏标准管理流程，需求随时可能追加导致范围蔓延', severity:'high' },
+      { text:'各甲方需求零散，无统一优先级排序，研发资源被多方同时争抢', severity:'medium' },
+      { text:'甲方需求质量参差不齐，部分需求未经充分业务论证即进入开发', severity:'medium' }
+    ]
+  },
+  {
+    id:'s1-2', stage:'需求整理与传递', num:2, accent:'product',
+    desc:'产品经理接收甲方需求后，整理为功能清单传递给研发。核心定位是"需求分析师"——甲方说什么就做什么，不做产品价值判断。',
+    roles:[
+      { name:'产品经理\n（需求分析师）', type:'product', icon:'📝', resp:'接收需求、整理功能清单、传递给研发' }
+    ],
+    output:'功能清单 / 需求说明文档',
+    problems:[
+      { text:'产品仅做需求"翻译"，不做产品判断和价值分析，角色沦为传话筒', severity:'high' },
+      { text:'缺乏需求优先级评估标准，无法对甲方说"不"，所有需求一律排期，资源被稀释', severity:'medium' },
+      { text:'无产品规划能力积累，团队成员从"需求翻译者"到"产品决策者"的成长路径断裂', severity:'medium' }
+    ]
+  },
+  {
+    id:'s1-3', stage:'技术评估与分派', num:3, accent:'dev',
+    desc:'研发负责人评估技术可行性，将任务分派给研发团队成员。此环节技术判断占绝对主导，产品方案能否推动取决于研发负责人的认可度。',
+    roles:[
+      { name:'研发负责人', type:'dev', icon:'💻', resp:'技术方案评估、研发任务分派、技术决策' }
+    ],
+    problems:[
+      { text:'秉持"功能有了就行"的理念，交互体验和产品逻辑被认为不重要，可直接否决产品方案', severity:'high' },
+      { text:'技术可行性成为排期唯一标准——"技术上麻烦"的需求被压低优先级，业务价值被忽略', severity:'high' },
+      { text:'缺乏产品视角的技术方案评审，可能导致"能做但不好用"的平台质量', severity:'medium' }
+    ]
+  },
+  {
+    id:'s1-4', stage:'功能开发', num:4, accent:'dev',
+    desc:'研发团队按功能清单开发实现。没有体验标准约束，开发以"编译通过 + 页面可访问"为自我验收标准。',
+    roles:[
+      { name:'研发团队', type:'dev', icon:'⚙️', resp:'按功能清单编码实现' }
+    ],
+    problems:[
+      { text:'验收标准缺失——研发以"功能能跑"自我验收，交互异常和边界情况无人关注', severity:'high' },
+      { text:'研发与产品缺乏日常协作机制，需求理解偏差无法及时发现和纠正，到验收才暴露', severity:'medium' },
+      { text:'技术选型缺乏产品视角评审，可能出现技术自嗨——"这个新技术很酷我们引入吧"', severity:'medium' }
+    ]
+  },
+  {
+    id:'s1-5', stage:'功能验收', num:5, accent:'delivery',
+    desc:'交付经理按合同 / SOW 逐项验收功能是否完成。验收标准是"功能有没有"，不涉及"体验好不好"。',
+    roles:[
+      { name:'交付经理\n（项目经理）', type:'delivery', icon:'📋', resp:'按合同逐项验收、跟进交付节点、协调甲方确认' }
+    ],
+    problems:[
+      { text:'项目经理=交付经理，验收维度单一——只确认功能存在，不评估产品体验和业务价值', severity:'medium' },
+      { text:'项目交付后无复盘机制，同样的问题在后续项目中反复出现', severity:'low' }
+    ]
+  },
+  {
+    id:'s1-6', stage:'甲方确认交付', num:6, accent:'client',
+    desc:'甲方确认功能符合合同约定后，项目交付完成。交付即终点，无后续迭代优化机制。',
+    roles:[
+      { name:'甲方', type:'client', icon:'🏢', resp:'确认交付、验收通过、项目结项' }
+    ],
+    problems:[
+      { text:'交付即终点，缺乏迭代反馈闭环。上线后的使用数据、用户满意度无法反哺产品优化', severity:'low' }
+    ]
+  }
+];
+
+// ---------- Flow 2: 互联网产品制（参考流程，无问题标记）----------
+const flow2 = [
+  {
+    id:'s2-1', stage:'需求收集与规划', num:1, accent:'product',
+    desc:'从多个渠道系统化收集需求，汇聚为统一需求池，由产品经理进行优先级排序和版本规划。需求来源不限于单一渠道：',
+    roles:[
+      { name:'产品经理', type:'product', icon:'🎯', resp:'用户研究、数据分析、竞品调研，主导需求整理与优先级排序' },
+      { name:'管理层', type:'client', icon:'🏛️', resp:'公司战略方向输入、业务目标对齐' },
+      { name:'研发团队', type:'dev', icon:'🔬', resp:'技术研究探索、技术趋势预判、可行性初步评估' },
+      { name:'运营/客服', type:'pm', icon:'📞', resp:'用户反馈收集、工单数据分析、一线问题汇总' },
+      { name:'市场/销售', type:'client', icon:'📊', resp:'市场趋势、竞品动态、客户商务需求反馈' }
+    ],
+    output:'需求池 + 优先级排序 + 版本路线图'
+  },
+  {
+    id:'s2-2', stage:'PRD输出与原型设计', num:2, accent:'product',
+    desc:'产品经理将高优先级需求细化为 PRD（产品需求文档），包含业务背景、产品逻辑、交互原型、验收标准；设计师同步输出 UI 视觉稿。',
+    roles:[
+      { name:'产品经理', type:'product', icon:'📝', resp:'撰写 PRD（背景、逻辑、原型、验收标准）' },
+      { name:'UX/UI 设计师', type:'product', icon:'🎨', resp:'交互设计、视觉设计、设计规范维护' }
+    ],
+    output:'PRD + 交互原型 + 视觉设计稿'
+  },
+  {
+    id:'s2-3', stage:'需求评审（业务评审会）', num:3, accent:'meeting',
+    desc:'产品经理主导，研发、设计、测试共同参与。评审核心问题："做什么？为什么做？预期价值是什么？"',
+    roles:[
+      { name:'产品经理', type:'product', icon:'🎯', resp:'主持评审、讲解需求背景与业务价值（主导方）' },
+      { name:'研发负责人', type:'dev', icon:'💻', resp:'初步评估技术可行性，提出技术约束' },
+      { name:'设计师', type:'product', icon:'🎨', resp:'确认交互和视觉方案的合理性' },
+      { name:'测试（QA）', type:'pm', icon:'🧪', resp:'了解需求范围，预判测试重点' }
+    ],
+    output:'评审通过的 PRD（可进入技术评审）'
+  },
+  {
+    id:'s2-4', stage:'技术评审', num:4, accent:'meeting',
+    desc:'研发主导，深入评估技术方案、数据库设计、接口定义、第三方依赖和开发工时。产品参与以确保方案贴合业务目标。',
+    roles:[
+      { name:'研发负责人', type:'dev', icon:'💻', resp:'主持技术评审、确定技术方案与架构（主导方）' },
+      { name:'研发团队', type:'dev', icon:'⚙️', resp:'评估实现细节、预估开发工时' },
+      { name:'产品经理', type:'product', icon:'👀', resp:'参与评审，确保方案不偏离业务目标' }
+    ],
+    output:'技术方案文档 + 工时评估 + 风险清单'
+  },
+  {
+    id:'s2-5', stage:'Sprint 排期', num:5, accent:'pm',
+    desc:'PM / Scrum Master 根据优先级和资源，制定 Sprint 计划，确定迭代范围、交付日期和负责人员。',
+    roles:[
+      { name:'PM / Scrum Master', type:'pm', icon:'📅', resp:'主持排期、统一资源分配、确认迭代范围（主导方）' },
+      { name:'产品经理', type:'product', icon:'🎯', resp:'确认需求优先级与迭代内容' },
+      { name:'研发团队', type:'dev', icon:'⚙️', resp:'认领任务、承诺交付工时' }
+    ],
+    output:'Sprint Backlog + 排期表（全员确认）'
+  },
+  {
+    id:'s2-6', stage:'开发与设计实现', num:6, accent:'dev',
+    desc:'研发编码实现 + 设计视觉还原，并行推进。产品经理持续跟进，及时澄清需求细节，避免开发方向偏离。',
+    roles:[
+      { name:'研发团队', type:'dev', icon:'⚙️', resp:'编码实现、代码评审、持续集成' },
+      { name:'设计师', type:'product', icon:'🎨', resp:'视觉还原、设计走查' },
+      { name:'产品经理', type:'product', icon:'👀', resp:'持续跟进、及时澄清需求、小范围调整' }
+    ]
+  },
+  {
+    id:'s2-7', stage:'测试', num:7, accent:'pm',
+    desc:'QA 进行功能测试、回归测试和自动化测试覆盖。Bug 提交至研发修复后复测，直至通过。',
+    roles:[
+      { name:'测试（QA）', type:'pm', icon:'🧪', resp:'功能测试、回归测试、自动化测试（主导方）' },
+      { name:'研发团队', type:'dev', icon:'🔧', resp:'修复 Bug、配合复测' }
+    ]
+  },
+  {
+    id:'s2-8', stage:'产品验收', num:8, accent:'product',
+    desc:'产品经理对照 PRD 和体验标准做最终验收。验收不通过，不可上线——产品经理拥有上线否决权。',
+    roles:[
+      { name:'产品经理', type:'product', icon:'✅', resp:'对照 PRD + 体验标准验收，行使上线否决权（主导方）' },
+      { name:'研发团队', type:'dev', icon:'🔧', resp:'配合验收、修复验收中发现的问题' }
+    ]
+  },
+  {
+    id:'s2-9', stage:'发布上线', num:9, accent:'dev',
+    desc:'灰度发布 → 监控 → 全量上线。运维与研发配合，准备回退预案。',
+    roles:[
+      { name:'研发 + 运维', type:'dev', icon:'🚀', resp:'灰度发布、监控告警、回退预案' },
+      { name:'产品经理', type:'product', icon:'👀', resp:'确认发布范围、同步干系人' }
+    ]
+  },
+  {
+    id:'s2-10', stage:'数据分析与迭代', num:10, accent:'product',
+    desc:'上线后收集用户行为数据、满意度反馈，产品经理分析数据后输出迭代优化方向，开启下一轮循环。',
+    roles:[
+      { name:'产品经理', type:'product', icon:'📊', resp:'分析使用数据、满意度调研、输出迭代方向（主导方）' },
+      { name:'数据/BI 团队', type:'pm', icon:'📈', resp:'提供数据看板、用户行为分析' },
+      { name:'运营/客服', type:'pm', icon:'📞', resp:'收集用户反馈、问题归类' }
+    ],
+    output:'迭代优化方向 + 下一版需求池'
+  }
+];
+
+// ---------- Flow 3: 混合制新流程 ----------
+const flow3 = [
+  {
+    id:'s3-1', stage:'需求收集（多来源）', num:1, accent:'product',
+    desc:'混合制下需求来源不仅是甲方合同，还包括公司战略方向、技术研究探索、用户反馈等。产品线负责人统一汇总各渠道需求，形成需求池。甲方合同/SOW仍是不可改变的底线——交付节点和合同约束必须保留。',
+    roles:[
+      { name:'甲方', type:'client', icon:'🏢', resp:'合同/SOW需求、交付节点约束' },
+      { name:'管理层', type:'client', icon:'🏛️', resp:'公司战略方向、业务目标对齐' },
+      { name:'研发团队', type:'dev', icon:'🔬', resp:'技术研究探索、可行性预判' },
+      { name:'运营/客服', type:'pm', icon:'📞', resp:'用户反馈、工单数据输入' },
+      { name:'产品线负责人', type:'product', icon:'🎯', resp:'汇总各渠道需求，形成统一需求池' }
+    ],
+    output:'需求池（含甲方合同需求+其他来源需求）',
+    tag:'new',
+    problems:[
+      { text:'甲方需求变更是常态，混合制下需建立明确的变更流程和代价意识——变更必须有人买单并同步', severity:'medium' },
+      { text:'多来源需求汇聚时，需建立统一的优先级排序规则，避免甲方需求绝对压倒其他有价值的需求', severity:'medium' }
+    ]
+  },
+  {
+    id:'s3-2', stage:'需求分析与产品规划', num:2, accent:'product',
+    desc:'产品线负责人对需求池中的需求进行深度分析，不是直接翻译而是做判断和取舍——哪些做、哪些不做、哪些合并、优先级怎么排。这是从"需求翻译者"到"产品决策者"的角色跃迁。',
+    roles:[
+      { name:'产品线负责人', type:'product', icon:'🎯', resp:'需求分析、产品规划、优先级排序、PRD输出（主导方）' },
+      { name:'研发负责人', type:'dev', icon:'💻', resp:'初步技术可行性评估（参与方）' }
+    ],
+    output:'PRD + 需求优先级评估',
+    tag:'new',
+    problems:[
+      { text:'从"需求翻译者"到"产品决策者"——能力要求大幅提升，需要过渡期支持', severity:'medium' },
+      { text:'产品线负责人向研发负责人汇报但需独立做产品判断——权责倒挂，责任无限大、权力无限小', severity:'high' }
+    ]
+  },
+  {
+    id:'s3-3', stage:'业务评审（产品主导）', num:3, accent:'meeting',
+    desc:'产品线负责人主导，确认"做什么、为什么做、业务价值多大"。研发负责人参与，需尊重产品专业判断。',
+    roles:[
+      { name:'产品线负责人', type:'product', icon:'🎯', resp:'主持评审、讲解业务价值（主导方）' },
+      { name:'研发负责人', type:'dev', icon:'👀', resp:'参与评审、提出技术约束（参与方）' }
+    ],
+    output:'评审通过的 PRD',
+    tag:'new',
+    problems:[
+      { text:'需要研发负责人参与并尊重产品判断，而非以技术视角直接否决产品方案', severity:'high' },
+      { text:'评审结论需书面记录，防止"口头通过、事后扯皮"', severity:'medium' }
+    ]
+  },
+  {
+    id:'s3-4', stage:'技术评审（研发主导）', num:4, accent:'meeting',
+    desc:'研发主导，深入评估技术方案、工时和风险。产品线负责人参与以确保技术方案不偏离业务目标。',
+    roles:[
+      { name:'研发负责人', type:'dev', icon:'💻', resp:'主持技术评审、确定方案与工时（主导方）' },
+      { name:'产品线负责人', type:'product', icon:'👀', resp:'参与评审，确保方案不偏离业务目标（参与方）' }
+    ],
+    output:'技术方案 + 工时评估',
+    tag:'new',
+    problems:[
+      { text:'研发可能倾向于选最简单而非最合适的方案——产品线负责人需有质疑权和参与判断的空间', severity:'medium' }
+    ]
+  },
+  {
+    id:'s3-5', stage:'统一排期与资源协调', num:5, accent:'missing',
+    desc:'专职 PM 将各产品线需求统一排期，协调跨线研发资源，跟踪进度并预警风险。这是目前最致命的缺失环节——没有这个角色，各产品线必然抢资源。',
+    roles:[
+      { name:'专职 PM\n（⚠️ 缺失）', type:'missing', icon:'⚠️', resp:'统一排期、跨线资源协调、进度跟踪、风险预警（主导方）' },
+      { name:'产品线负责人', type:'product', icon:'🎯', resp:'确认本线需求优先级和排期' },
+      { name:'研发负责人', type:'dev', icon:'💻', resp:'确认研发资源分配' }
+    ],
+    output:'统一排期表 + 风险清单',
+    tag:'missing',
+    problems:[
+      { text:'当前最致命的角色缺失——无PM统一排期，各产品线必然抢资源、插队、踩踏', severity:'high' },
+      { text:'产品线负责人兼任PM会导致管理负荷过大，产品思考时间被挤压殆尽', severity:'high' },
+      { text:'至少需要一位轻量级PM（可兼任，但职责必须明确且绩效与此挂钩）', severity:'high' }
+    ]
+  },
+  {
+    id:'s3-6', stage:'协作开发', num:6, accent:'dev',
+    desc:'研发团队按排期编码实现，产品线负责人持续跟进、及时纠偏。每日站会同步进度和阻塞项。',
+    roles:[
+      { name:'研发团队', type:'dev', icon:'⚙️', resp:'编码实现、代码评审' },
+      { name:'产品线负责人', type:'product', icon:'👀', resp:'持续跟进、及时澄清需求、小范围调整' }
+    ],
+    problems:[
+      { text:'研发人员实线向研发负责人、虚线向产品线负责人——双重汇报导致忠诚度分裂', severity:'high' },
+      { text:'产品线负责人对研发人员无实质考核权，"统一管理"容易变成名义上的', severity:'medium' }
+    ]
+  },
+  {
+    id:'s3-7', stage:'产品体验验收', num:7, accent:'product',
+    desc:'产品线负责人对照 PRD 和验收 checklist 做最终体验验收。验收不通过不可上线——这是产品线负责人"对结果负责"所需的最低权力保障。',
+    roles:[
+      { name:'产品线负责人', type:'product', icon:'✅', resp:'对照标准验收，行使一票否决权（主导方）' },
+      { name:'研发团队', type:'dev', icon:'🔧', resp:'配合验收、修复问题' }
+    ],
+    tag:'new',
+    problems:[
+      { text:'如果研发负责人不认可"体验验收"的价值，这一环节可能被直接架空', severity:'high' },
+      { text:'需提前确立验收标准 checklist（功能+交互+异常兜底+文案规范），否则验收无客观依据', severity:'medium' }
+    ]
+  },
+  {
+    id:'s3-8', stage:'交付验收 + 甲方确认', num:8, accent:'delivery',
+    desc:'交付经理按合同 / SOW 做甲方维度的最终验收确认。交付节点和合同约束保持不变。',
+    roles:[
+      { name:'交付经理', type:'delivery', icon:'📋', resp:'按合同/SOW验收、甲方最终确认' },
+      { name:'甲方', type:'client', icon:'🏢', resp:'确认交付、项目结项' }
+    ],
+    tag:'keep',
+    problems:[
+      { text:'产品体验验收（内部标准）与合同验收（甲方标准）是两套尺度，冲突时如何处理？需提前定义优先级', severity:'medium' }
+    ]
+  },
+  {
+    id:'s3-9', stage:'迭代复盘与反馈闭环', num:9, accent:'new',
+    desc:'每个迭代结束后，产品线负责人 + PM 组织复盘。收集用户反馈和满意度数据，驱动产品持续优化。这是从"交付即终点"到"持续迭代"的关键转变。',
+    roles:[
+      { name:'产品线负责人', type:'product', icon:'📊', resp:'组织复盘、分析反馈、输出优化方向（主导方）' },
+      { name:'PM', type:'pm', icon:'📅', resp:'整理过程数据、进度偏差分析' },
+      { name:'研发负责人', type:'dev', icon:'👀', resp:'参与复盘、确认技术改进项' }
+    ],
+    output:'复盘报告 + 优化清单 + 下一迭代方向',
+    tag:'new',
+    problems:[
+      { text:'项目交付制天然以"交付"为终点，缺少"迭代优化"的动力和机制，需要从考核指标层面引导', severity:'medium' },
+      { text:'需建立用户反馈收集渠道（满意度调研、工单评分等），否则复盘缺乏数据支撑', severity:'low' }
+    ]
+  }
+];
+
+/* ========================================================================
+   RENDER ENGINE
+   ======================================================================== */
+
+const allDescs = {};
+const allProblems = {};
+
+function collectProblems(flow) {
+  flow.forEach(stage => {
+    if (stage.isBranch) {
+      stage.branches.forEach(b => {
+        if (b.desc) allDescs[b.id] = b.desc;
+        if (b.problems && b.problems.length) allProblems[b.id] = { title: b.stage, problems: b.problems };
+      });
+    } else {
+      if (stage.desc) allDescs[stage.id] = stage.desc;
+      if (stage.problems && stage.problems.length) allProblems[stage.id] = { title: stage.stage, problems: stage.problems };
+    }
+  });
+}
+
+function buildRolePills(roles, tight) {
+  return roles.map(r => {
+    const cls = r.type === 'missing' ? 'r-missing' : r.type === 'new' ? 'r-new' : `r-${r.type}`;
+    return `<span class="role-pill ${cls}" title="${(r.resp||'').replace(/"/g,'&quot;')}">
+      <span class="role-icon">${r.icon||''}</span>
+      <span class="role-name">${r.name.replace(/\n/g,' ')}</span>
+      ${tight ? '' : `<span class="role-resp">${r.resp||''}</span>`}
+    </span>`;
+  }).join('');
+}
+
+function buildStageNode(stage, tight) {
+  const hasDesc = stage.desc && stage.desc.length > 0;
+
+  let tagHTML = '';
+  if (stage.tag === 'new') tagHTML = '<span class="stage-tag tag-new">🆕 新增</span>';
+  else if (stage.tag === 'missing') tagHTML = '<span class="stage-tag tag-missing">⚠️ 缺失</span>';
+  else if (stage.tag === 'keep') tagHTML = '<span class="stage-tag tag-keep">📌 保留</span>';
+
+  let numDisplay = stage.num;
+  if (typeof stage.num === 'string') numDisplay = stage.num;
+
+  const descTrigger = hasDesc
+    ? `<span class="desc-trigger" onclick="event.stopPropagation();showDesc('${stage.id}',event)" title="说明">?</span>`
+    : '';
+
+  const uid = stage.id;
+
+  return `
+    <div class="stage-node accent-${stage.accent}" id="${uid}">
+      <div class="stage-header">
+        <span class="stage-number">${numDisplay}</span>
+        <span class="stage-title">${stage.stage}</span>
+        ${descTrigger}
+        ${tagHTML}
+      </div>
+      <div class="role-list-wrapper">
+        <div class="role-list${tight?' tight':''}">${buildRolePills(stage.roles, tight)}</div>
+      </div>
+    </div>`;
+}
+
+function buildOutputCard(stage) {
+  if (!stage.output) return '';
+  const oid = 'out-' + stage.id;
+  return `
+    <div class="output-card" id="${oid}">
+      <span class="oc-label">📋 产出</span>
+      <span class="oc-text">${stage.output}</span>
+    </div>`;
+}
+
+function buildProblemsCard(stage) {
+  if (!stage.problems || !stage.problems.length) return '';
+  const pid = 'pb-' + stage.id;
+  const sevLabel = { high:'🔴严重', medium:'🟠中等', low:'🟡' };
+  const lis = stage.problems.map(p =>
+    `<li>${p.text}<span class="pc-sev" style="color:${p.severity==='high'?'#dc2626':p.severity==='medium'?'#ea580c':'#ca8a04'}">${sevLabel[p.severity]||''}</span></li>`
+  ).join('');
+  return `
+    <div class="problems-card" id="${pid}">
+      <div class="pc-header">⚠️ 隐患分析（${stage.problems.length}）</div>
+      <ul class="pc-list">${lis}</ul>
+    </div>`;
+}
+
+function renderFlow(flow, containerId) {
+  const container = document.getElementById(containerId);
+  let html = '<div class="flow-track">';
+
+  for (let i = 0; i < flow.length; i++) {
+    const stage = flow[i];
+
+    if (i > 0) {
+      html += `
+        <div class="stage-connector">
+          <div class="line"></div>
+          <div class="arrow-head"></div>
+        </div>`;
+    }
+
+    if (stage.isBranch) {
+      html += `
+        <div class="branch-area">
+          <div class="branch-h-line"></div>
+          <div class="branch-seq">`;
+      stage.branches.forEach((b, bi) => {
+        if (bi > 0) {
+          html += `
+            <div class="stage-connector" style="padding:3px 0;">
+              <div class="line" style="height:14px;"></div>
+              <div class="arrow-head" style="border-top-color:#cbd5e1;"></div>
+            </div>`;
+        }
+        const hasRight = b.output || (b.problems && b.problems.length);
+        html += `<div class="stage-row" style="gap:.5rem;">
+          <div class="stage-main" style="flex:0 0 260px;">${buildStageNode(b, true)}</div>`;
+        if (hasRight) {
+          html += `<div class="stage-right">${buildOutputCard(b)}${buildProblemsCard(b)}</div>`;
+        }
+        html += `</div>`;
+      });
+      html += `</div></div>`;
+    } else {
+      const hasRight = stage.output || (stage.problems && stage.problems.length);
+      html += `<div class="stage-row">`;
+      html += `<div class="stage-main">${buildStageNode(stage, false)}</div>`;
+      if (hasRight) {
+        html += `<div class="stage-right">${buildOutputCard(stage)}${buildProblemsCard(stage)}</div>`;
+      }
+      html += `</div>`;
+    }
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+/* ========================================================================
+   DESCRIPTION & PROBLEM POPOVERS
+   ======================================================================== */
+
+function showDesc(nodeId, event) {
+  const desc = allDescs[nodeId];
+  if (!desc) return;
+
+  closePopover(true);
+  document.getElementById('overlay-global').style.display = 'block';
+
+  const rect = event.target.getBoundingClientRect();
+  const popover = document.createElement('div');
+  popover.className = 'desc-popover';
+  popover.id = 'activePopover';
+  popover.innerHTML = `<button class="dp-close" onclick="closePopover()">✕</button>${desc}`;
+
+  document.body.appendChild(popover);
+  positionPopover(popover, rect);
+  setTimeout(() => document.addEventListener('click', handleOutsideClick), 50);
+}
+
+function showProblems(nodeId, event) {
+  const data = allProblems[nodeId];
+  if (!data) return;
+
+  closePopover(true);
+  document.getElementById('overlay-global').style.display = 'block';
+
+  const rect = event.target.getBoundingClientRect();
+  const popover = document.createElement('div');
+  popover.className = 'problem-popover';
+  popover.id = 'activePopover';
+
+  const sevLabel = { high:'🔴 严重', medium:'🟠 中等', low:'🟡 轻微' };
+  let lis = data.problems.map(p =>
+    `<li>${p.text} <span class="sev-tag sev-${p.severity}">${sevLabel[p.severity]}</span></li>`
+  ).join('');
+
+  popover.innerHTML = `
+    <button class="pop-close" onclick="closePopover()">✕</button>
+    <div class="pop-header">⚠️ 隐患分析</div>
+    <div class="pop-title">${data.title}</div>
+    <ul>${lis}</ul>`;
+
+  document.body.appendChild(popover);
+  positionPopover(popover, rect);
+  setTimeout(() => document.addEventListener('click', handleOutsideClick), 50);
+}
+
+function positionPopover(popover, rect) {
+  const popRect = popover.getBoundingClientRect();
+  let left = rect.left;
+  let top = rect.bottom + 8;
+  if (left + popRect.width > window.innerWidth - 16) left = window.innerWidth - popRect.width - 16;
+  if (left < 16) left = 16;
+  if (top + popRect.height > window.innerHeight - 16) top = rect.top - popRect.height - 8;
+  popover.style.left = left + 'px';
+  popover.style.top = top + 'px';
+}
+
+function handleOutsideClick(e) {
+  const pop = document.getElementById('activePopover');
+  if (pop && !pop.contains(e.target) && !e.target.closest('.desc-trigger') && !e.target.closest('.problem-badge')) {
+    closePopover();
+  }
+}
+
+function closePopover(silent) {
+  const pop = document.getElementById('activePopover');
+  if (pop) pop.remove();
+  if (!silent) document.getElementById('overlay-global').style.display = 'none';
+  document.removeEventListener('click', handleOutsideClick);
+}
+
+/* ========================================================================
+   TAB SWITCHING & INIT
+   ======================================================================== */
+
+function switchNav(index) {
+  // Update nav buttons
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.nav-item[data-nav="${index}"]`)?.classList.add('active');
+
+  // Hide all panels
+  document.querySelectorAll('.flow-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.info-page').forEach(p => p.classList.remove('active'));
+
+  if (index <= 2) {
+    // Flow panels
+    const panel = document.getElementById('panel-'+index);
+    if (panel) {
+      panel.classList.add('active');
+      panel.style.animation = 'none'; panel.offsetHeight; panel.style.animation = '';
+    }
+  } else {
+    // Info pages
+    const infoPage = document.getElementById('info-page-'+index);
+    if (infoPage) {
+      infoPage.classList.add('active');
+      infoPage.style.animation = 'none'; infoPage.offsetHeight; infoPage.style.animation = '';
+    }
+  }
+  closePopover(true);
+}
+
+/* ========================================================================
+   ACCORDION & GLOBAL TOGGLE
+   ======================================================================== */
+function toggleAccordion(el) {
+  const acc = el.closest('.ref-accordion');
+  if (!acc) return;
+  acc.classList.toggle('open');
+}
+
+function toggleSection(btn, targetSelector) {
+  const container = btn.closest('.flow-panel') || btn.closest('.flow-chart') || document;
+  const target = container.querySelector(targetSelector);
+  if (!target) return;
+  const body = target.querySelector('.collapsible-body') || target;
+  const isHidden = body.classList.toggle('collapsed');
+  btn.classList.toggle('hidden-state', isHidden);
+  btn.textContent = isHidden ? '👁' : '👁';
+  btn.title = isHidden ? '点击展开' : '点击收起';
+}
+
+/* Global type toggle: show/hide ALL items of a type across the whole page */
+function globalToggle(type) {
+  const body = document.body;
+  const cls = 'hide-' + type;
+  const isHidden = body.classList.toggle(cls);
+
+  document.querySelectorAll('.gtoggle[data-type="' + type + '"]').forEach(btn => {
+    btn.classList.toggle('on', !isHidden);
+    btn.classList.toggle('off', isHidden);
+    const dotColor = isHidden ? '#dc2626' : '#2563eb';
+    const label = btn.getAttribute('data-label');
+    btn.innerHTML = '<span class="gt-dot" style="background:' + dotColor + ';width:7px;height:7px;border-radius:50%;flex-shrink:0;"></span> ' + label;
+  });
+}
+
+/* ========================================================================
+   SOLUTIONS DATA & RENDERING
+   ======================================================================== */
+const solutionData = {
+  // Flow 1 problems → solutions
+  's1-1': [
+    {p:'甲方需求变更频繁', s:'建立需求变更管理流程：变更申请→快速评估→调整排期→书面通知。每个迭代保留≤20%buffer用于紧急需求。'},
+    {p:'需求零散无优先级', s:'产品线负责人统一汇总、排序，按"合同节点>故障修复>阻塞依赖>常规迭代>技术优化"规则裁决。'}
+  ],
+  's1-2': [
+    {p:'产品仅做需求翻译', s:'产品线负责人需从"需求分析师"转型为"产品决策者"——对需求做判断和取舍，而非全部接收。需要过渡期培训支持。'},
+    {p:'无法对甲方说不', s:'建立需求准入标准：是否有明确业务目标？是否经过业务方确认？是否有可量化验收标准？不满足则退回。'}
+  ],
+  's1-3': [
+    {p:'产品无用论', s:'通过产品月度Review会让产品成果被看见（demo而非PPT）；建立"分歧升级路径"——产品决策被否决时有上诉机制。'},
+    {p:'技术可行性为唯一标准', s:'建立需求双轨评审：业务评审（产品主导）→技术评审（研发主导），两次评审均需书面结论。'}
+  ],
+  's1-4': [
+    {p:'验收标准缺失', s:'建立产品验收checklist：功能+异常兜底+交互完整+文案规范+前端合规+数据安全+回退方案，8项全部通过才能上线。'},
+    {p:'技术自嗨', s:'技术方案选型需经产品线负责人参与评审，确保技术方案不偏离业务目标。技术优化/重构排在P4优先级。'}
+  ],
+  's1-5': [
+    {p:'验收维度单一', s:'在合同验收前增加产品体验验收环节，产品线负责人行使一票否决权。验收标准不通过不可进入交付验收。'}
+  ],
+  's1-6': [
+    {p:'交付即终点', s:'每个迭代结束后组织复盘（retrospective），收集用户反馈和满意度数据，输出优化方向，开启下一迭代。'}
+  ],
+  // Flow 3 problems → solutions
+  's3-2': [
+    {p:'权责倒挂', s:'推动落地 R1 决策权清单：白纸黑字明确哪些决策产品线负责人可自主决定，哪些需协商，哪些需审批，哪些可上诉。'},
+    {p:'能力要求大幅提升', s:'试行期1-2个月：产品线负责人参加研发技术评审会学习，指定技术mentor（非研发负责人），逐步移交研发管理权限。'}
+  ],
+  's3-3': [
+    {p:'研发负责人以技术视角否决', s:'分歧升级路径（B3）：分歧无法达成一致时，书面提交更高层裁决。若更高层不裁→默认按产品线负责人方案执行。'},
+    {p:'口头通过事后扯皮', s:'两次评审（业务+技术）均需形成书面纪要，包含评审结论、遗留问题和双方确认签字。'}
+  ],
+  's3-4': [
+    {p:'研发倾向最简单方案', s:'产品线负责人需参与技术评审，有权对技术方案提出质疑并要求评估替代方案。'}
+  ],
+  's3-5': [
+    {p:'最致命的角色缺失', s:'必须配置至少一位轻量级PM（可兼任但职责明确）。若无PM→至少建立周度跨线排期对齐会+公共资源池优先级规则。'},
+    {p:'产品线负责人兼任PM负荷大', s:'PM职责写入绩效考核，确保其有足够时间投入协调工作。产品线负责人专注产品决策，排期协调交给PM。'}
+  ],
+  's3-6': [
+    {p:'双重汇报忠诚度分裂', s:'推动落地 R3：产品线负责人对研发人员有≥40%考核权重（业务目标达成维度），确保实质影响力。'}
+  ],
+  's3-7': [
+    {p:'体验验收被架空', s:'验收checklist需在制度推行前与研发负责人共同确认，形成书面文件。验收不通过→自动触发分歧升级路径。'}
+  ],
+  's3-8': [
+    {p:'两套验收标准冲突', s:'明确优先级：产品体验验收（内部标准）先于合同验收（甲方标准）。内部验收不通过不可进入合同验收环节。'}
+  ],
+  's3-9': [
+    {p:'缺少迭代动力', s:'将"客户满意度"和"功能使用率"纳入产品线负责人KPI，从考核层面驱动迭代优化行为。'},
+    {p:'复盘缺乏数据支撑', s:'每季度客户满意度调研+工单完成后一键评分+P0/P1故障复盘报告，形成数据闭环。'}
+  ]
+};
+
+function renderSolutionPanel(flowPrefix) {
+  // Group by stage
+  const groups = {};
+  Object.keys(solutionData).forEach(key => {
+    if (key.startsWith(flowPrefix)) {
+      groups[key] = solutionData[key];
+    }
+  });
+
+  const stageNames = {
+    's1-1':'需求提出','s1-2':'需求整理与传递','s1-3':'技术评估与分派','s1-4':'功能开发','s1-5':'功能验收','s1-6':'甲方确认交付',
+    's3-1':'需求收集（多来源）','s3-2':'需求分析与产品规划','s3-3':'业务评审','s3-4':'技术评审','s3-5':'统一排期','s3-6':'协作开发','s3-7':'产品体验验收','s3-8':'交付验收','s3-9':'迭代复盘'
+  };
+
+  const stageIds = Object.keys(groups);
+  if (!stageIds.length) return '<p style="color:var(--text-dim);font-size:.73rem;">此流程为参考模型，暂无对应方案</p>';
+
+  return stageIds.map(sid => {
+    const entries = groups[sid];
+    const sname = stageNames[sid] || sid;
+    const uid = 'sol-grp-' + sid;
+    return `
+      <div class="ref-accordion" style="margin-bottom:.35rem;">
+        <div class="ref-acc-header" onclick="toggleAccordion(this)" style="padding:.5rem .7rem;">
+          <span class="acc-title" style="font-size:.76rem;">📌 ${sname}（${entries.length}条）</span>
+          <span class="acc-icon" style="font-size:.6rem;">▼</span>
+        </div>
+        <div class="ref-acc-body"><div class="ref-acc-content" style="padding:.4rem .7rem .7rem;">
+          ${entries.map(e => `
+            <div class="solution-item">
+              <div class="si-problem">⚠ ${e.p}</div>
+              <div class="si-fix">✅ ${e.s}</div>
+            </div>`).join('')}
+        </div></div>
+      </div>`;
+  }).join('');
+}
+
+function init() {
+  const main = document.getElementById('mainContainer');
+
+  const panelDefs = [
+    {
+      id:'panel-0', dot:'#6366f1',
+      title:'现有流程：项目交付制工作流程',
+      desc:'以甲方合同驱动、需求翻译传递、功能交付验收为特征。每个环节标注了该模式下的典型隐患。',
+      flow:flow1, active:true
+    },
+    {
+      id:'panel-1', dot:'#16a34a',
+      title:'参考流程：互联网产品制工作流程',
+      desc:'以产品价值为导向的完整闭环——多渠道需求收集 → 评审 → 排期 → 开发测试 → 产品验收 → 上线 → 数据驱动迭代。需求来源不限于单一渠道。',
+      flow:flow2, active:false
+    },
+    {
+      id:'panel-2', dot:'#ea580c',
+      title:'设计方案：混合制新流程（项目交付 + 产品管理并行）',
+      desc:'保留项目交付的甲方对接和合同节点，引入产品管理的评审、迭代、验收机制。🆕=新增环节 | ⚠️=缺失角色 | 📌=保留环节',
+      flow:flow3, active:false
+    }
+  ];
+
+  let panelsHTML = '';
+  panelDefs.forEach((p, idx) => {
+    const flowPrefix = idx === 0 ? 's1' : idx === 1 ? 's2' : 's3';
+    panelsHTML += `
+      <div class="flow-panel ${p.active?'active':''}" id="${p.id}">
+        <div class="page-layout">
+          <div class="page-left">
+            <div class="flow-chart" id="flow-chart-${idx}">
+              <div class="flow-chart-header">
+                <div>
+                  <h3><span class="dot" style="background:${p.dot};"></span>${p.title}</h3>
+                  <div class="fc-desc">${p.desc}</div>
+                </div>
+                <button class="section-toggle" onclick="toggleSection(this,'#flow-body-${idx}')" title="点击收起">👁</button>
+              </div>
+              <div class="global-toggles">
+                <button class="gtoggle on" data-type="roles" data-label="角色" onclick="globalToggle('roles')"><span class="gt-dot" style="background:#2563eb"></span> 角色</button>
+                <button class="gtoggle on" data-type="output" data-label="产出" onclick="globalToggle('output')"><span class="gt-dot" style="background:#2563eb"></span> 产出</button>
+                <button class="gtoggle on" data-type="problems" data-label="隐患" onclick="globalToggle('problems')"><span class="gt-dot" style="background:#2563eb"></span> 隐患</button>
+                <button class="gtoggle on" data-type="solutions" data-label="方案" onclick="globalToggle('solutions')"><span class="gt-dot" style="background:#2563eb"></span> 方案</button>
+              </div>
+              <div class="collapsible-body" id="flow-body-${idx}" style="max-height:9999px;">
+                <div id="flow-content-${idx}"></div>
+              </div>
+            </div>
+          </div><!-- end page-left -->
+          <div class="solution-panel" id="solution-panel">
+            <h4>💡 解决方案</h4>
+            <div id="solution-content-${idx}"></div>
+          </div>
+        </div><!-- end page-layout -->
+      </div>`;
+
+  });
+
+  main.innerHTML = panelsHTML;
+
+  panelDefs.forEach((p, idx) => {
+    renderFlow(p.flow, `flow-content-${idx}`);
+    const flowPrefix = idx === 0 ? 's1' : idx === 1 ? 's2' : 's3';
+    const solDiv = document.getElementById('solution-content-' + idx);
+    if (solDiv) solDiv.innerHTML = renderSolutionPanel(flowPrefix);
+  });
+
+  // Collect all problems for popover lookup
+  collectProblems(flow1);
+  collectProblems(flow2);
+  collectProblems(flow3);
+}
+
+/* ========================================================================
+   LEGEND
+   ======================================================================== */
+
+function renderLegend() {
+  const legend = document.createElement('div');
+  legend.className = 'legend';
+  legend.innerHTML = `
+    <div class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span> 产品角色</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span> 研发角色</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#ea580c;"></span> PM / 协调</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#9333ea;"></span> 甲方 / 外部</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#ca8a04;"></span> 交付经理</div>
+    <div class="legend-item"><span class="legend-dot" style="border:2px dashed #dc2626;background:transparent;"></span> 缺失角色</div>
+    <div class="legend-item"><span class="legend-dot" style="border:1.5px solid #d97706;background:transparent;"></span> 新增环节</div>
+    <div class="legend-item"><span style="color:#dc2626;font-weight:700;">⚠</span> 点击查看隐患</div>`;
+  document.getElementById('mainContainer').appendChild(legend);
+}
+
+/* ========================================================================
+   STARTUP
+   ======================================================================== */
+
+// Create global overlay
+const overlayEl = document.createElement('div');
+overlayEl.className = 'overlay';
+overlayEl.id = 'overlay-global';
+overlayEl.style.display = 'none';
+overlayEl.onclick = () => closePopover();
+document.body.appendChild(overlayEl);
+
+/* ========================================================================
+   INFO PAGES CONTENT
+   ======================================================================== */
+function renderProblemList() {
+  const cats = [
+    { id:'pwr', title:'🔴 权力结构问题（致命级）', color:'#dc2626', items:[
+      { id:'P1', name:'权责倒挂：责任无限大，权力无限小', sev:'high', desc:'对结果负责但排期、方案、资源最终决策权在研发负责人。产品决策与研发负责人的偏好冲突时无法执行自己的判断。' },
+      { id:'P2', name:'研发负责人成为事实上的超级产品经理', sev:'high', desc:'可直接否决任何产品决策，产品品质上限被锁定在"能用"层次。' },
+      { id:'P3', name:'产品线负责人间无横向权力关系', sev:'high', desc:'多条线并行无协调人，公共资源分配变成"谁和研发负责人关系好谁得资源"。' },
+      { id:'P4', name:'产品人员面临双重忠诚困境', sev:'high', desc:'产品人员归属于研发负责人但跟随产品线负责人工作，意见不一致时无所适从。' }
+    ]},
+    { id:'culture', title:'🟠 文化与认知问题（严重级）', color:'#ea580c', items:[
+      { id:'P5', name:'"产品无用论"通过考核向下传导', sev:'high', desc:'研发负责人的价值观通过绩效、评审影响所有成员，研发认为"凑合就行"。' },
+      { id:'P6', name:'验收标准系统性退化', sev:'high', desc:'从功能点验收退化到"编译通过+页面能打开"，交互异常被定义为不重要细节。' },
+      { id:'P7', name:'技术自嗨缺乏制衡', sev:'medium', desc:'无产品视角质疑"这个新技术很酷我们引入吧"的冲动，技术栈膨胀。' },
+      { id:'P8', name:'甲方需求被技术偏好压制', sev:'high', desc:'研发负责人认为需求"不合理"或"不好实现"时，产品线负责人无权坚持。' },
+      { id:'P9', name:'数据驱动决策文化缺失', sev:'medium', desc:'决策靠"甲方说了算"或领导拍板，主观争论无解。' }
+    ]},
+    { id:'process', title:'🟠 流程与协作问题（严重级）', color:'#ea580c', items:[
+      { id:'P10', name:'缺少专职PM，跨线协调靠"喊"', sev:'high', desc:'无统一排期机制，各产品线负责人各自找研发要人。' },
+      { id:'P11', name:'迭代节奏不可控', sev:'medium', desc:'项目交付制需求"来一个做一个"，无版本规划制度。' },
+      { id:'P12', name:'需求优先级缺少客观裁决标准', sev:'medium', desc:'标准是"研发负责人觉得哪个重要"，和改革前无本质区别。' },
+      { id:'P13', name:'信息不对称——看不到全局资源', sev:'medium', desc:'产品线负责人无法看到全量研发资源使用情况。' },
+      { id:'P14', name:'产品→研发交接边界模糊', sev:'medium', desc:'产品线负责人管到PRD为止还是管到上线？边界不清。' },
+      { id:'P15', name:'甲方需求变更处理流程缺失', sev:'medium', desc:'变更时无人评估影响、无标准决策流程。' }
+    ]},
+    { id:'kpi', title:'🟠 考核与激励问题（严重级）', color:'#ea580c', items:[
+      { id:'P16', name:'"对结果负责"的结果未量化', sev:'high', desc:'没有定义清楚就问责，等于不定罪名就判刑。' },
+      { id:'P17', name:'研发人员的双重考核冲突', sev:'high', desc:'实线向研发负责人（薪资晋升），虚线向产品线负责人（日常安排）。' },
+      { id:'P18', name:'产品线负责人考核权不对等', sev:'high', desc:'研发人员晋升薪资最终由研发负责人决定，产品线负责人的考核形同虚设。' },
+      { id:'P19', name:'甩锅形态改变而非消除', sev:'medium', desc:'从产品↔研发互甩变成产品线间互甩、向上甩给研发负责人。' },
+      { id:'P20', name:'人员成本归属不清', sev:'low', desc:'研发人员归属产品线后成本算谁的？' }
+    ]},
+    { id:'talent', title:'🟡 人才发展问题（中等）', color:'#ca8a04', items:[
+      { id:'P21', name:'产品线负责人管理能力缺口', sev:'medium', desc:'从管产品到管产品+研发，管理幅度和能力要求剧增。' },
+      { id:'P22', name:'产品人员职业发展路径中断', sev:'high', desc:'"产品无用论"环境下产品人员看不到成长希望。' },
+      { id:'P23', name:'跨产品线人才流动受阻', sev:'low', desc:'研发人员被锁定在某条产品线，调配困难。' },
+      { id:'P24', name:'知识孤岛化', sev:'low', desc:'各产品线独立运作，经验不共享，重复犯错。' }
+    ]},
+    { id:'biz', title:'🟡 业务兼容问题（中等）', color:'#ca8a04', items:[
+      { id:'P25', name:'项目交付节奏vs产品迭代节奏冲突', sev:'medium', desc:'甲方合同节点vs产品版本规划，催交付时必然打破规划。' },
+      { id:'P26', name:'多甲方并行时资源冲突', sev:'medium', desc:'不同甲方项目节点可能重叠，资源只有一套。' },
+      { id:'P27', name:'定制化vs产品化的矛盾', sev:'medium', desc:'项目交付需定制开发，产品化追求通用性，两者冲突。' }
+    ]}
+  ];
+
+  return cats.map(c => `
+    <div class="problem-cat">
+      <h3 style="color:${c.color};">${c.title}（${c.items.length}项）</h3>
+      <table class="problem-table">
+        <tr><th style="width:40px;">编号</th><th>问题</th><th style="width:70px;">严重度</th><th>描述</th></tr>
+        ${c.items.map(p => `
+          <tr>
+            <td class="p-id">${p.id}</td>
+            <td><strong>${p.name}</strong></td>
+            <td><span class="sev-badge s-${p.sev}">${p.sev==='high'?'🔴 致命':p.sev==='medium'?'🟠 严重':'🟡 中等'}</span></td>
+            <td>${p.desc}</td>
+          </tr>`).join('')}
+      </table>
+    </div>`).join('');
+}
+
+function renderRedRules() {
+  return `
+    <div class="info-content">
+      <h2>🔴 红线制度（缺一不可，否则不可行）</h2>
+
+      <div class="problem-cat">
+        <h3 style="color:#dc2626;">R1：产品线负责人决策权清单</h3>
+        <p style="color:var(--text-secondary);font-size:.8rem;margin-bottom:.8rem;">必须形成书面文件，明确每类决策的归属。以下为建议框架：</p>
+        <table class="problem-table">
+          <tr><th>决策类型</th><th>产品线负责人</th><th>协商</th><th>研发负责人审批</th><th>升级更高层</th></tr>
+          <tr><td>产品需求优先级排序</td><td style="color:#16a34a;font-weight:700;text-align:center;">✅</td><td></td><td></td><td></td></tr>
+          <tr><td>交互/视觉方案</td><td style="color:#16a34a;font-weight:700;text-align:center;">✅</td><td></td><td></td><td></td></tr>
+          <tr><td>功能验收标准</td><td style="color:#16a34a;font-weight:700;text-align:center;">✅</td><td></td><td></td><td></td></tr>
+          <tr><td><strong>产品上线体验验收（一票否决权）</strong></td><td style="color:#16a34a;font-weight:700;text-align:center;">✅</td><td></td><td></td><td></td></tr>
+          <tr><td>PRD最终确认</td><td style="color:#16a34a;font-weight:700;text-align:center;">✅</td><td></td><td></td><td></td></tr>
+          <tr><td>版本发布决策</td><td style="color:#16a34a;font-weight:700;text-align:center;">✅</td><td></td><td></td><td></td></tr>
+          <tr><td>重大技术方案选型</td><td></td><td style="color:#ea580c;font-weight:700;text-align:center;">✅</td><td></td><td></td></tr>
+          <tr><td>研发人力调配（线内）</td><td style="color:#16a34a;font-weight:700;text-align:center;">✅</td><td></td><td></td><td></td></tr>
+          <tr><td>研发人力调配（跨线）</td><td></td><td></td><td style="color:#dc2626;font-weight:700;text-align:center;">✅</td><td></td></tr>
+          <tr><td>预算/采购</td><td></td><td></td><td style="color:#dc2626;font-weight:700;text-align:center;">✅</td><td></td></tr>
+          <tr><td>产品线间优先级冲突</td><td></td><td></td><td></td><td style="color:#7c3aed;font-weight:700;text-align:center;">✅</td></tr>
+          <tr><td>决策被研发负责人否决时</td><td></td><td></td><td></td><td style="color:#7c3aed;font-weight:700;text-align:center;">✅ 上诉</td></tr>
+        </table>
+        <div class="ref-highlight">💡 "体验验收一票否决权"：产品线负责人有权对交互、核心流程、异常兜底做最终验收。不通过不可上线。这是"对结果负责"所必需的最低权力保障。</div>
+      </div>
+
+      <div class="problem-cat">
+        <h3 style="color:#dc2626;">R2：结果指标量化定义</h3>
+        <table class="problem-table">
+          <tr><th>指标</th><th>定义</th><th>目标</th><th>数据来源</th></tr>
+          <tr><td><strong>按时交付率</strong></td><td>(实际按时交付÷承诺交付)×100%</td><td>≥85%</td><td>项目/工单系统</td></tr>
+          <tr><td><strong>客户满意度</strong></td><td>季度调研评分1-5分</td><td>≥4.0</td><td>客户回访/问卷</td></tr>
+          <tr><td><strong>线上故障率</strong></td><td>P0/P1故障次数/月</td><td>P0=0,P1≤2</td><td>运维监控</td></tr>
+          <tr><td><strong>需求响应时效</strong></td><td>需求提出→方案评估</td><td>≤3工作日</td><td>工单系统</td></tr>
+          <tr><td><strong>功能使用率</strong></td><td>上线功能在目标用户群使用比例</td><td>≥60%(1月内)</td><td>埋点/日志</td></tr>
+        </table>
+      </div>
+
+      <div class="problem-cat">
+        <h3 style="color:#dc2626;">R3：研发人员考核权重不低于40%</h3>
+        <table class="problem-table">
+          <tr><th>考核维度</th><th>权重</th><th>评估人</th></tr>
+          <tr><td>业务目标达成（质量、效率、交付）</td><td>40%</td><td>产品线负责人</td></tr>
+          <tr><td>技术质量（代码规范、架构合理）</td><td>30%</td><td>研发负责人/技术委员会</td></tr>
+          <tr><td>团队协作（跨线配合、知识分享）</td><td>20%</td><td>360°评估</td></tr>
+          <tr><td>个人成长（学习提升、技术输出）</td><td>10%</td><td>研发负责人</td></tr>
+        </table>
+        <div class="ref-highlight warn">⚠️ 如果没有这个考核权，产品线负责人对研发人员的"统一管理"就是一句空话。</div>
+      </div>
+
+      <div class="problem-cat">
+        <h3 style="color:#dc2626;">R4：跨产品线协调机制+专职PM角色</h3>
+        <p style="color:var(--text-secondary);font-size:.8rem;"><strong>PM四项核心职责：</strong>需求排期、进度跟踪、风险管控、协调沟通。</p>
+        <p style="color:var(--text-secondary);font-size:.8rem;"><strong>会议节奏：</strong>每日站会(10-15min)→每周跨线排期会→每月产品协同会。</p>
+        <p style="color:var(--text-secondary);font-size:.8rem;"><strong>资源优先级：</strong>P0合同节点>P1线上故障>P2阻塞依赖>P3常规迭代>P4技术优化。</p>
+      </div>
+    </div>`;
+}
+
+function renderBaseRules() {
+  return `
+    <div class="info-content">
+      <h2>🟡 底线制度（力争确立）</h2>
+
+      <div class="problem-cat"><h3 style="color:#ea580c;">B1：产品验收标准规范</h3>
+        <p style="color:var(--text-secondary);font-size:.78rem;line-height:1.7;">
+        □ 功能验收 □ 异常处理 □ 交互完整 □ 文案规范 □ 前端合规 □ 性能门槛 □ 数据安全 □ 回退方案<br>
+        <strong>上线审批：</strong>产品线负责人（体验验收）+ 研发负责人（技术风险）+ PM（排期确认）三方会签。
+        </p>
+      </div>
+
+      <div class="problem-cat"><h3 style="color:#ea580c;">B2：需求管理全流程规范</h3>
+        <p style="color:var(--text-secondary);font-size:.78rem;line-height:1.7;">
+        <strong>PRD规范</strong>：需求背景+业务目标+产品逻辑+原型+验收标准+异常场景<br>
+        <strong>双轨评审</strong>：业务评审（产品主导）→技术评审（研发主导），均需书面结论<br>
+        <strong>变更规范</strong>：变更申请→PM快速评估→调整排期→书面通知。铁律：甲方不得直接对接研发提需求。
+        </p>
+      </div>
+
+      <div class="problem-cat"><h3 style="color:#ea580c;">B3：分歧升级路径</h3>
+        <p style="color:var(--text-secondary);font-size:.78rem;line-height:1.7;">
+        第一步：准备《分歧决策申请》→ 第二步：提交更高层，3个工作日内裁决 → 第三步：若更高层不裁决，默认按产品线负责人方案执行。<br>
+        <strong>核心价值：</strong>防止"我觉得没必要"一句话否决所有产品决策。
+        </p>
+      </div>
+
+      <div class="problem-cat"><h3 style="color:#ea580c;">B4：能力过渡支持</h3>
+        <p style="color:var(--text-secondary);font-size:.78rem;line-height:1.7;">
+        试行期1-2月：参加技术评审会学习 + 指定技术mentor + 逐步移交研发管理权限。试行后主导日常研发管理，重大决策仍需研发负责人审批。
+        </p>
+      </div>
+
+      <div class="problem-cat"><h3 style="color:#ea580c;">B5：问责场景矩阵</h3>
+        <table class="problem-table">
+          <tr><th>问题场景</th><th>第一责任人</th></tr>
+          <tr><td>需求理解偏差</td><td>PRD不清→产品线负责人；研发未研读→研发人员</td></tr>
+          <tr><td>进度滞后</td><td>排期不合理→PM；研发效率低→研发负责人；变更频繁→产品线负责人</td></tr>
+          <tr><td>交互体验差</td><td>方案问题→产品线负责人；研发未按方案→研发人员</td></tr>
+          <tr><td>线上故障</td><td>按复盘结论归属，不预设"一定是研发的锅"</td></tr>
+        </table>
+      </div>
+
+      <div class="problem-cat"><h3 style="color:#ea580c;">B6：越级反馈通道</h3>
+        <p style="color:var(--text-secondary);font-size:.78rem;line-height:1.7;">
+        触发：核心决策被否决且分歧升级走完仍不一致 / 团队被持续跨线抽调 / 研发负责人决策将损害业务。<br>
+        反馈：向更高层提交书面说明，领导5个工作日内回应。
+        </p>
+      </div>
+
+      <h2 style="margin-top:2rem;">🟢 建议制度（影响长期健康度）</h2>
+
+      <div class="problem-cat"><h3 style="color:#16a34a;">G1：产品月度Review会+产品研发协同会</h3>
+        <p style="color:var(--text-secondary);font-size:.78rem;">让产品成果被看见（demo非PPT），逐步统一双方理念。</p></div>
+      <div class="problem-cat"><h3 style="color:#16a34a;">G2：用户反馈闭环</h3>
+        <p style="color:var(--text-secondary);font-size:.78rem;">季度满意度调研+工单评分+P0/P1复盘报告，数据驱动决策。</p></div>
+      <div class="problem-cat"><h3 style="color:#16a34a;">G3：试行期+复盘机制</h3>
+        <p style="color:var(--text-secondary);font-size:.78rem;">1-2迭代试行后领导主持复盘，根据结论正式修订制度。</p></div>
+      <div class="problem-cat"><h3 style="color:#16a34a;">G4：技术债管理</h3>
+        <p style="color:var(--text-secondary);font-size:.78rem;">每迭代预留10-15%工作量，公共backlog登记，季度盘点。</p></div>
+    </div>`;
+}
+
+function renderInfoPages() {
+  document.getElementById('info-page-3').innerHTML = `<div class="info-content"><h2>⚠️ 全面问题清单（共27项）</h2>${renderProblemList()}</div>`;
+  document.getElementById('info-page-4').innerHTML = renderRedRules();
+  document.getElementById('info-page-5').innerHTML = renderBaseRules();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  init();
+  renderLegend();
+  renderInfoPages();
+});
+</script>
+</body>
+</html>
